@@ -1,0 +1,216 @@
+q<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioSphere AI</title>
+
+<style>
+body {
+    margin:0;
+    font-family:Segoe UI;
+    background:#020617;
+    color:white;
+}
+
+/* NAV */
+nav {
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding:10px;
+}
+nav button {
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#1e293b;
+    color:white;
+    cursor:pointer;
+}
+
+/* CARD */
+.card {
+    margin:20px auto;
+    max-width:800px;
+    padding:20px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.05);
+    box-shadow:0 0 10px cyan;
+}
+
+/* SECTION */
+.section {display:none;}
+.active {display:block;}
+
+/* INPUT */
+input, textarea {
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+}
+
+/* BUTTON */
+.btn {
+    margin-top:10px;
+    padding:10px;
+    background:cyan;
+    border:none;
+    cursor:pointer;
+}
+
+/* CHAT */
+#chatbox {
+    height:200px;
+    overflow:auto;
+    background:#000;
+    padding:10px;
+}
+
+/* PROGRESS */
+.progress-bar {
+    height:20px;
+    background:#1e293b;
+    border-radius:10px;
+    overflow:hidden;
+}
+.progress-fill {
+    height:100%;
+    background:cyan;
+    width:0%;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('dna')">DNA Lab</button>
+<button onclick="show('ai')">AI</button>
+<button onclick="show('progress')">Progress</button>
+<button onclick="show('notes')">Notes</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="section active">
+<div class="card">
+<h1>🧬 BioSphere AI</h1>
+<p>Final Biology + AI + Bioinformatics Platform</p>
+</div>
+</div>
+
+<!-- DNA LAB -->
+<div id="dna" class="section">
+<div class="card">
+<h2>🧬 DNA Analyzer</h2>
+<textarea id="seq" placeholder="Enter DNA sequence"></textarea>
+<button class="btn" onclick="analyze()">Analyze</button>
+<p id="result"></p>
+</div>
+</div>
+
+<!-- AI -->
+<div id="ai" class="section">
+<div class="card">
+<h2>🤖 AI Assistant</h2>
+<div id="chatbox"></div>
+<input id="msg" placeholder="Ask biology...">
+<button class="btn" onclick="chat()">Send</button>
+<button class="btn" onclick="voice()">🎙️</button>
+</div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress" class="section">
+<div class="card">
+<h2>📊 Progress</h2>
+<div class="progress-bar">
+<div id="progressFill" class="progress-fill"></div>
+</div>
+<p id="progressText">0%</p>
+</div>
+</div>
+
+<!-- NOTES -->
+<div id="notes" class="section">
+<div class="card">
+<h2>📓 Notes</h2>
+<textarea id="note"></textarea>
+<button class="btn" onclick="save()">Save</button>
+<p id="saved"></p>
+</div>
+</div>
+
+<script>
+
+/* NAVIGATION */
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+/* DNA ANALYSIS */
+function analyze(){
+let s=seq.value.toUpperCase();
+if(!s) return;
+
+let gc=(s.match(/[GC]/g)||[]).length;
+let total=s.length;
+let gcPercent=((gc/total)*100).toFixed(2);
+
+let codon=s.substring(0,3);
+let proteinMap={"ATG":"Methionine","TTT":"Phenylalanine","TAA":"Stop"};
+
+result.innerText =
+`Length: ${total} | GC%: ${gcPercent} | Protein: ${proteinMap[codon]||"Unknown"}`;
+
+updateProgress(gcPercent);
+}
+
+/* PROGRESS */
+function updateProgress(val){
+progressFill.style.width=val+"%";
+progressText.innerText=val+"% Learning";
+}
+
+/* AI MEMORY */
+let last="";
+
+function chat(){
+let input=msg.value.toLowerCase();
+let reply="Ask about DNA, cell, protein.";
+
+if(input.includes("dna")){ reply="DNA stores genetic information."; last="dna";}
+else if(input.includes("protein")){ reply="Proteins are amino acids."; last="protein";}
+else if(last==="dna"){ reply="DNA has A, T, G, C bases.";}
+
+chatbox.innerHTML+=`<p>You: ${input}</p><p>AI: ${reply}</p>`;
+msg.value="";
+}
+
+/* VOICE */
+function voice(){
+let rec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+rec.onresult=e=>{
+msg.value=e.results[0][0].transcript;
+chat();
+};
+rec.start();
+}
+
+/* NOTES */
+function save(){
+localStorage.setItem("bioNotes",note.value);
+saved.innerText="Saved!";
+}
+
+/* AUTO LOAD NOTES */
+window.onload=()=>{
+note.value=localStorage.getItem("bioNotes")||"";
+};
+
+</script>
+
+</body>
+</html>
